@@ -1,0 +1,7 @@
+# Monatswerte von Einflussgroessen fuer SEU EnPI (Import im Formular oder Import-Ordner)
+# Schluessel = Name der Einflussgroesse wie im Instanzformular (Bereich "Einflussgroessen")
+# Monatswerte haben Vorrang vor der Messung; Zahlen mit Komma oder Punkt
+Monat;Schluessel;Wert
+2025-01;Laufzeit Kompressoren;624
+2025-02;Laufzeit Kompressoren;559
+2025-03;Laufzeit Kompressoren;613

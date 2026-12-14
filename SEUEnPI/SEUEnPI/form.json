@@ -1,0 +1,742 @@
+{
+    "elements": [
+        {
+            "type": "Label",
+            "caption": "Energieleistungskennzahlen der wesentlichen Energieeinsätze (SEU) nach ISO 50001: Energie je Monat, Anteil am Gesamtstrom, kWh je t, Ausgangsbasis mit Einflussgrößen (ISO 50006), Erwartungswert und CUSUM. Darstellung wie im Energiebericht."
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "SEUs",
+            "expanded": true,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Je SEU eine Zeile. Gruppe: SEUs mit gleicher Gruppe werden zusätzlich summiert (z. B. Druckluft = Druckluft HD + Druckluft ND)."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Altdaten aus der Zeit vor einer Aufteilung werden unter dem Gruppennamen importiert. Bewertungstext erscheint im Feld „Bewertung“ vor der automatischen Auswertung."
+                },
+                {
+                    "type": "List",
+                    "name": "SEUs",
+                    "caption": "SEUs",
+                    "rowCount": 6,
+                    "add": true,
+                    "delete": true,
+                    "changeOrder": true,
+                    "columns": [
+                        {
+                            "caption": "Name",
+                            "name": "Name",
+                            "width": "200px",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Gruppe",
+                            "name": "Group",
+                            "width": "160px",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Bewertungstext (Energiebericht)",
+                            "name": "Text",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox",
+                                "multiline": true
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Zähler",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Fortlaufende Zähler. Art „Energie“ (kWh): Zuordnung „Gesamtstrom“ = Hauptzähler, alle werden addiert. Art „Liefermenge“ (m³, z. B. Druckluft): ergibt kWh/m³ der SEU."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Faktor: 1 = kWh bzw. m³, 0,001 = Wh, 1000 = MWh, −1 = abziehen (z. B. Unterzähler, der in einem anderen Zähler enthalten ist)."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Neue SEUs erscheinen in der Auswahl „Zuordnung“ erst nach „Änderungen übernehmen“ und erneutem Öffnen. Wird eine SEU umbenannt, Zuordnung der Zähler anpassen."
+                },
+                {
+                    "type": "List",
+                    "name": "Meters",
+                    "caption": "Zähler",
+                    "rowCount": 8,
+                    "add": true,
+                    "delete": true,
+                    "changeOrder": true,
+                    "columns": [
+                        {
+                            "caption": "Zuordnung",
+                            "name": "Assign",
+                            "width": "230px",
+                            "add": "Gesamtstrom",
+                            "edit": {
+                                "type": "Select",
+                                "options": "%ASSIGN%"
+                            }
+                        },
+                        {
+                            "caption": "Art",
+                            "name": "Kind",
+                            "width": "170px",
+                            "add": 0,
+                            "edit": {
+                                "type": "Select",
+                                "options": [
+                                    {
+                                        "caption": "Energie (kWh)",
+                                        "value": 0
+                                    },
+                                    {
+                                        "caption": "Liefermenge (m³)",
+                                        "value": 1
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "caption": "Zählervariable",
+                            "name": "Variable",
+                            "width": "260px",
+                            "add": 0,
+                            "edit": {
+                                "type": "SelectVariable"
+                            }
+                        },
+                        {
+                            "caption": "Faktor",
+                            "name": "Factor",
+                            "width": "110px",
+                            "add": 1,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 4
+                            }
+                        },
+                        {
+                            "caption": "Bezeichnung",
+                            "name": "Label",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Bezugsgrößen",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Monatswerte für Rohstoffeinsatz und Produktionsvolumen: Eingabe unten bei „Monatswerte eingeben“, im WebFront über die Variablen der Instanz (Vormonat), per CSV oder über SEU_SetMonthValue()."
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "RawLabel",
+                    "caption": "Bezeichnung Rohstoff"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ProdLabel",
+                    "caption": "Bezeichnung Produktion"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "MassUnit",
+                    "caption": "Einheit"
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ImportDir",
+                    "caption": "Import-Ordner (Schnittstelle ERP, leer = aus)",
+                    "width": "600px"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Im Import-Ordner abgelegte *.csv werden alle 10 Minuten eingelesen und in den Unterordner „erledigt“ verschoben. Format: Monat;Schluessel;Wert oder Monat;Rohstoff;Produktion"
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Einflussgrößen (relevante Variablen)",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Beliebige Symcon-Variablen als Einflussgrößen für die Ausgangsbasis (ISO 50006). Rohstoffeinsatz, Produktionsvolumen und Kalendertage stehen immer zur Verfügung."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Art: Temperatur → Kühl-/Heizgradtage (aus Tagesmitteln, Basistemperatur je Zeile) · Zähler fortlaufend (Differenz je Monat × Faktor, z. B. Betriebsstundenzähler) · Status Ein/Aus → Betriebsstunden · Mittelwert je Monat · nur Eingabe/Import (z. B. Werte aus dem ERP)."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Altdaten: Variable archivieren und unten „Zählerwerte aus Archiv nachladen“, oder per CSV mit dem Namen als Schlüssel – Monatswert (2025-03;Außentemperatur;61) oder für Temperaturen Tageswerte (2025-03-01;Außentemperatur;4,2), z. B. DWD-Tagesmittel."
+                },
+                {
+                    "type": "List",
+                    "name": "Drivers",
+                    "caption": "Einflussgrößen",
+                    "rowCount": 6,
+                    "add": true,
+                    "delete": true,
+                    "changeOrder": true,
+                    "columns": [
+                        {
+                            "caption": "Name",
+                            "name": "Name",
+                            "width": "200px",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Art",
+                            "name": "Kind",
+                            "width": "290px",
+                            "add": 0,
+                            "edit": {
+                                "type": "Select",
+                                "options": [
+                                    {
+                                        "caption": "Temperatur → Kühlgradtage",
+                                        "value": 0
+                                    },
+                                    {
+                                        "caption": "Temperatur → Heizgradtage",
+                                        "value": 1
+                                    },
+                                    {
+                                        "caption": "Zähler fortlaufend (Differenz je Monat)",
+                                        "value": 2
+                                    },
+                                    {
+                                        "caption": "Status Ein/Aus → Betriebsstunden",
+                                        "value": 3
+                                    },
+                                    {
+                                        "caption": "Mittelwert je Monat",
+                                        "value": 4
+                                    },
+                                    {
+                                        "caption": "nur Eingabe/Import",
+                                        "value": 5
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "caption": "Variable",
+                            "name": "Variable",
+                            "width": "240px",
+                            "add": 0,
+                            "edit": {
+                                "type": "SelectVariable"
+                            }
+                        },
+                        {
+                            "caption": "Faktor",
+                            "name": "Factor",
+                            "width": "90px",
+                            "add": 1,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 4
+                            }
+                        },
+                        {
+                            "caption": "Basistemperatur °C",
+                            "name": "Base",
+                            "width": "150px",
+                            "add": 18,
+                            "edit": {
+                                "type": "NumberSpinner",
+                                "digits": 1
+                            }
+                        },
+                        {
+                            "caption": "Einheit",
+                            "name": "Unit",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Ausgangsbasis (EnB)",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "Label",
+                    "caption": "Je SEU, Gruppe oder Gesamtstrom eine Zeile: Basiszeitraum (JJJJ-MM), bis zu 3 Einflussgrößen oder „automatisch“ (alle prüfen, nur signifikante übernehmen), Modell."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Modell: Regression (kWh = a + b·x …) · Verhältnis (kWh je Einflussgröße 1) · Mittelwert je Tag. Nicht signifikante Einflussgrößen werden mit Hinweis entfernt; ohne signifikante Größe gilt der Mittelwert je Tag."
+                },
+                {
+                    "type": "Label",
+                    "caption": "Anpassung der Ausgangsbasis (ISO 50001, 6.5): neue Zeile für dieselbe SEU mit neuem „gültig ab“ und Begründung – die alte Zeile bleibt als Nachweis stehen. Jede Änderung wird protokolliert."
+                },
+                {
+                    "type": "List",
+                    "name": "Baselines",
+                    "caption": "Ausgangsbasis",
+                    "rowCount": 6,
+                    "add": true,
+                    "delete": true,
+                    "changeOrder": true,
+                    "columns": [
+                        {
+                            "caption": "SEU / Bereich",
+                            "name": "Target",
+                            "width": "190px",
+                            "add": "Gesamtstrom",
+                            "edit": {
+                                "type": "Select",
+                                "options": "%TARGETS%"
+                            }
+                        },
+                        {
+                            "caption": "Basis von",
+                            "name": "From",
+                            "width": "100px",
+                            "add": "2025-01",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "bis",
+                            "name": "To",
+                            "width": "100px",
+                            "add": "2025-12",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Einflussgröße 1",
+                            "name": "D1",
+                            "width": "190px",
+                            "add": "auto",
+                            "edit": {
+                                "type": "Select",
+                                "options": "%DRIVERS%"
+                            }
+                        },
+                        {
+                            "caption": "Einflussgröße 2",
+                            "name": "D2",
+                            "width": "170px",
+                            "add": "",
+                            "edit": {
+                                "type": "Select",
+                                "options": "%DRIVERS%"
+                            }
+                        },
+                        {
+                            "caption": "Einflussgröße 3",
+                            "name": "D3",
+                            "width": "170px",
+                            "add": "",
+                            "edit": {
+                                "type": "Select",
+                                "options": "%DRIVERS%"
+                            }
+                        },
+                        {
+                            "caption": "Modell",
+                            "name": "Model",
+                            "width": "150px",
+                            "add": 0,
+                            "edit": {
+                                "type": "Select",
+                                "options": [
+                                    {
+                                        "caption": "Regression",
+                                        "value": 0
+                                    },
+                                    {
+                                        "caption": "Verhältnis",
+                                        "value": 1
+                                    },
+                                    {
+                                        "caption": "Mittelwert je Tag",
+                                        "value": 2
+                                    }
+                                ]
+                            }
+                        },
+                        {
+                            "caption": "gültig ab",
+                            "name": "ValidFrom",
+                            "width": "100px",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        },
+                        {
+                            "caption": "Begründung",
+                            "name": "Note",
+                            "width": "auto",
+                            "add": "",
+                            "edit": {
+                                "type": "ValidationTextBox"
+                            }
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "„gültig ab“ leer = Monat nach dem Basiszeitraum. Neue SEUs und Einflussgrößen erscheinen in der Auswahl nach „Änderungen übernehmen“ und erneutem Öffnen. Ergebnis der Modelle: unten unter „Aktionen“."
+                }
+            ]
+        },
+        {
+            "type": "ExpansionPanel",
+            "caption": "Einstellungen",
+            "expanded": false,
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "Title",
+                    "caption": "Titel",
+                    "width": "500px"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "StartYear",
+                    "caption": "Anzeige ab Jahr"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "Interval",
+                    "caption": "Zähler lesen alle",
+                    "suffix": "s",
+                    "minimum": 15
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "HtmlRefresh",
+                    "caption": "Seite neu erzeugen alle",
+                    "suffix": "s",
+                    "minimum": 60
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "MaxPowerKW",
+                    "caption": "Plausibilität: max. Leistung je Zähler",
+                    "suffix": "kW",
+                    "digits": 0
+                },
+                {
+                    "type": "CheckBox",
+                    "name": "Logging",
+                    "caption": "Monatsvariablen archivieren"
+                },
+                {
+                    "type": "Select",
+                    "name": "Font",
+                    "caption": "Schrift Poppins",
+                    "options": [
+                        {
+                            "caption": "lokal (webfront/user/fonts)",
+                            "value": "lokal"
+                        },
+                        {
+                            "caption": "Google Fonts",
+                            "value": "google"
+                        },
+                        {
+                            "caption": "Systemschrift",
+                            "value": "system"
+                        }
+                    ]
+                },
+                {
+                    "type": "Label",
+                    "caption": "Ausgangsbasis und SEU-Prüfung"
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "R2Min",
+                    "caption": "Modell gültig ab R²",
+                    "digits": 2,
+                    "minimum": 0,
+                    "maximum": 1
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "PMax",
+                    "caption": "Einflussgröße signifikant bis p",
+                    "digits": 2,
+                    "minimum": 0.001,
+                    "maximum": 0.5
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "MinMonths",
+                    "caption": "Mindestanzahl Monate im Basiszeitraum",
+                    "minimum": 3
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "SeuShareMin",
+                    "caption": "SEU-Kriterium: Anteil am Gesamtstrom mindestens",
+                    "suffix": "%",
+                    "digits": 1
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "CoverMin",
+                    "caption": "Abdeckung aller SEU mindestens",
+                    "suffix": "%",
+                    "digits": 0
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "RestFrom",
+                    "caption": "„nicht zugeordnet“ zeigen ab (JJJJ-MM, leer = automatisch)"
+                }
+            ]
+        }
+    ],
+    "actions": [
+        {
+            "type": "List",
+            "name": "ModelList",
+            "caption": "Ergebnis Ausgangsbasis (EnB)",
+            "rowCount": 5,
+            "add": false,
+            "delete": false,
+            "columns": [
+                {
+                    "caption": "Bereich",
+                    "name": "Target",
+                    "width": "150px"
+                },
+                {
+                    "caption": "Basis · gültig ab",
+                    "name": "Base",
+                    "width": "220px"
+                },
+                {
+                    "caption": "Modell",
+                    "name": "Formula",
+                    "width": "auto"
+                },
+                {
+                    "caption": "R²",
+                    "name": "R2",
+                    "width": "60px"
+                },
+                {
+                    "caption": "p-Werte",
+                    "name": "P",
+                    "width": "260px"
+                },
+                {
+                    "caption": "n",
+                    "name": "N",
+                    "width": "45px"
+                },
+                {
+                    "caption": "Status",
+                    "name": "Status",
+                    "width": "300px"
+                }
+            ],
+            "values": []
+        },
+        {
+            "type": "Label",
+            "caption": "Monatswerte eingeben (Wert 0 = nicht ändern)"
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "EntryMonth",
+                    "caption": "Monat (JJJJ-MM)",
+                    "value": ""
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "EntryRaw",
+                    "caption": "Rohstoffeinsatz",
+                    "suffix": "t",
+                    "digits": 1,
+                    "value": 0
+                },
+                {
+                    "type": "NumberSpinner",
+                    "name": "EntryProd",
+                    "caption": "Produktionsvolumen",
+                    "suffix": "t",
+                    "digits": 1,
+                    "value": 0
+                },
+                {
+                    "type": "Button",
+                    "caption": "Speichern",
+                    "onClick": "echo SEU_SaveEntry($id, $EntryMonth, $EntryRaw, $EntryProd);"
+                }
+            ]
+        },
+        {
+            "type": "List",
+            "name": "MonthList",
+            "caption": "Monatswerte (letzte 24 Monate)",
+            "rowCount": 8,
+            "add": false,
+            "delete": false,
+            "columns": [
+                {
+                    "caption": "Monat",
+                    "name": "Month",
+                    "width": "90px"
+                },
+                {
+                    "caption": "Gesamtstrom",
+                    "name": "Total",
+                    "width": "160px"
+                },
+                {
+                    "caption": "Rohstoff t",
+                    "name": "Raw",
+                    "width": "120px"
+                },
+                {
+                    "caption": "Produktion t",
+                    "name": "Prod",
+                    "width": "120px"
+                },
+                {
+                    "caption": "Quelle Eingaben",
+                    "name": "Src",
+                    "width": "auto"
+                }
+            ],
+            "values": []
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ImportPath",
+                    "caption": "CSV-Datei auf dem Symcon-Server",
+                    "width": "520px",
+                    "value": ""
+                },
+                {
+                    "type": "Button",
+                    "caption": "CSV importieren",
+                    "onClick": "echo SEU_ImportCSV($id, $ImportPath);"
+                }
+            ]
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ArchFrom",
+                    "caption": "Archiv von (JJJJ-MM)",
+                    "value": ""
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "ArchTo",
+                    "caption": "bis (JJJJ-MM)",
+                    "value": ""
+                },
+                {
+                    "type": "Button",
+                    "caption": "Zähler und Einflussgrößen aus Archiv nachladen",
+                    "onClick": "echo SEU_LoadArchive($id, $ArchFrom, $ArchTo);"
+                }
+            ]
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "ValidationTextBox",
+                    "name": "DelMonth",
+                    "caption": "Monat (JJJJ-MM)",
+                    "value": ""
+                },
+                {
+                    "type": "ValidationTextBox",
+                    "name": "DelKey",
+                    "caption": "Schlüssel (Rohstoff, Produktion, Gesamtstrom, SEU, Einflussgröße)",
+                    "width": "360px",
+                    "value": ""
+                },
+                {
+                    "type": "Button",
+                    "caption": "Eingabe löschen",
+                    "onClick": "echo SEU_DeleteMonthValue($id, $DelMonth, $DelKey);"
+                }
+            ]
+        },
+        {
+            "type": "RowLayout",
+            "items": [
+                {
+                    "type": "Button",
+                    "caption": "Seite neu erzeugen",
+                    "onClick": "SEU_Render($id);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Monatswerte als CSV exportieren",
+                    "onClick": "echo SEU_Export($id);"
+                },
+                {
+                    "type": "Button",
+                    "caption": "Zählerdaten zurücksetzen",
+                    "confirm": "Gesammelte Zählerdaten löschen? Importe und Eingaben bleiben erhalten.",
+                    "onClick": "SEU_ResetData($id, true);"
+                }
+            ]
+        }
+    ],
+    "status": []
+}

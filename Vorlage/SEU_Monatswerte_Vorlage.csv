@@ -1,0 +1,6 @@
+# Vorlage Monatswerte fuer SEU EnPI (Import im Formular oder Import-Ordner)
+# Schluessel: Rohstoff, Produktion, Gesamtstrom oder SEU-/Gruppenname (z. B. Druckluft)
+# Zahlen mit Komma oder Punkt, Monat als JJJJ-MM, MM/JJJJ oder JJJJMM
+Monat;Schluessel;Wert
+2026-11;Rohstoff;1234,5
+2026-11;Produktion;1180,0

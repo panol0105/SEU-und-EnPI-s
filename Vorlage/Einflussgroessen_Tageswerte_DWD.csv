@@ -1,0 +1,8 @@
+# Tagesmittel der Aussentemperatur, z. B. vom Deutschen Wetterdienst (DWD, Spalte TMK)
+# Kopfzeile: Datum;<Name der Einflussgroesse> - die Einflussgroesse muss die Art
+# "Temperatur -> Kuehl-/Heizgradtage" oder "Mittelwert je Monat" haben (Variable optional)
+# Gemessene Tagesmittel aus Symcon haben Vorrang; importierte Tage fuellen Luecken
+Datum;Außentemperatur
+01.01.2025;1,8
+02.01.2025;3,4
+03.01.2025;2,9
