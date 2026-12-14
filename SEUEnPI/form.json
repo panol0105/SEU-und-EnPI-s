@@ -147,9 +147,18 @@
         },
         {
             "type": "ExpansionPanel",
-            "caption": "Bezugsgrößen",
+            "caption": "Bezugsgrößen (Rohstoff/Produktion)",
             "expanded": false,
             "items": [
+                {
+                    "type": "CheckBox",
+                    "name": "UseMass",
+                    "caption": "Rohstoffeinsatz und Produktionsvolumen (t) verwenden"
+                },
+                {
+                    "type": "Label",
+                    "caption": "Aus = nur Energiewerte: keine kWh/t-Tabellen, keine Eingabevariablen, kein Hinweis „fehlt“. Einschalten, sobald die Schnittstelle für die Tonnen steht (danach „Änderungen übernehmen“ und Formular neu öffnen). Bereits importierte Tonnen bleiben gespeichert."
+                },
                 {
                     "type": "Label",
                     "caption": "Monatswerte für Rohstoffeinsatz und Produktionsvolumen: Eingabe unten bei „Monatswerte eingeben“, im WebFront über die Variablen der Instanz (Vormonat), per CSV oder über SEU_SetMonthValue()."
@@ -177,7 +186,7 @@
                 },
                 {
                     "type": "Label",
-                    "caption": "Im Import-Ordner abgelegte *.csv werden alle 10 Minuten eingelesen und in den Unterordner „erledigt“ verschoben. Format: Monat;Schluessel;Wert oder Monat;Rohstoff;Produktion"
+                    "caption": "Im Import-Ordner abgelegte *.csv werden alle 10 Minuten eingelesen und in den Unterordner „erledigt“ verschoben. Format: Monat;Schluessel;Wert (z. B. 2026-01;Druckluft;405112) oder breit Monat;<Schlüssel>;… – gilt für Energie, Einflussgrößen und Tonnen."
                 }
             ]
         },

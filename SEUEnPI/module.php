@@ -75,6 +75,7 @@ class SEUEnPI extends IPSModule
         $this->RegisterPropertyString('Meters', '[]');
 
         $this->RegisterPropertyString('Title', 'Energieleistungskennzahlen (EnPI) · SEU');
+        $this->RegisterPropertyBoolean('UseMass', false);
         $this->RegisterPropertyString('RawLabel', 'Rohstoffeinsatz');
         $this->RegisterPropertyString('ProdLabel', 'Produktionsvolumen');
         $this->RegisterPropertyString('MassUnit', 't');
@@ -115,12 +116,22 @@ class SEUEnPI extends IPSModule
         $this->RegisterVariableString('Report', 'SEU – EnPI-Übersicht', '~HTMLBox', 1);
         $this->RegisterVariableString('Status', 'Status', '', 2);
         $this->RegisterVariableFloat('TotalMonth', 'Gesamtstrom: Energie Monat', 'SEU.kWh', 3);
-        $this->RegisterVariableFloat('InRaw', 'Rohstoffeinsatz Vormonat', 'SEU.t', 4);
-        $this->RegisterVariableFloat('InProd', 'Produktionsvolumen Vormonat', 'SEU.t', 5);
-        $this->EnableAction('InRaw');
-        $this->EnableAction('InProd');
+        $keep = ['Report', 'Status', 'TotalMonth'];
 
-        $keep = ['Report', 'Status', 'TotalMonth', 'InRaw', 'InProd'];
+        // Eingabe Rohstoff/Produktion nur, wenn Tonnen verwendet werden
+        if ($this->Mass()) {
+            $this->RegisterVariableFloat('InRaw', 'Rohstoffeinsatz Vormonat', 'SEU.t', 4);
+            $this->RegisterVariableFloat('InProd', 'Produktionsvolumen Vormonat', 'SEU.t', 5);
+            $this->EnableAction('InRaw');
+            $this->EnableAction('InProd');
+            array_push($keep, 'InRaw', 'InProd');
+        } else {
+            foreach (['InRaw', 'InProd'] as $ident) {
+                if (@$this->GetIDForIdent($ident)) {
+                    $this->UnregisterVariable($ident);
+                }
+            }
+        }
         $log = ['TotalMonth'];
         $pos = 10;
 
@@ -299,6 +310,10 @@ class SEUEnPI extends IPSModule
         self::InjectValues($form, 'MonthList', $rows);
         self::InjectValues($form, 'ModelList', $mrows);
 
+        if (!$this->Mass()) {
+            self::HideMassElements($form);
+        }
+
         $now = $this->Now();
         self::SetElement($form, 'EntryMonth', date('Y-m', strtotime('first day of last month', $now)));
         self::SetElement($form, 'ArchFrom', date('Y', $now) . '-01');
@@ -319,6 +334,41 @@ class SEUEnPI extends IPSModule
             }
         }
         unset($v);
+    }
+
+
+    /** Nur Energiewerte: Eingabe Rohstoff/Produktion und ihre Spalten im Formular ausblenden */
+    private static function HideMassElements(array &$form): void
+    {
+        foreach ($form['actions'] as &$a) {
+            $names = array_column($a['items'] ?? [], 'name');
+            if (($a['type'] ?? '') === 'Label' && strpos((string)($a['caption'] ?? ''), 'Monatswerte eingeben') === 0) {
+                $a['visible'] = false;
+            } elseif (in_array('EntryMonth', $names, true)) {
+                $a['visible'] = false;
+            } elseif (($a['name'] ?? '') === 'MonthList') {
+                foreach ($a['columns'] as &$c) {
+                    if (in_array($c['name'], ['Raw', 'Prod'], true)) {
+                        $c['visible'] = false;
+                    }
+                }
+                unset($c);
+            }
+        }
+        unset($a);
+
+        foreach ($form['elements'] as &$e) {
+            if (($e['caption'] ?? '') !== 'Bezugsgrößen (Rohstoff/Produktion)') {
+                continue;
+            }
+            foreach ($e['items'] as &$it) {
+                if (in_array($it['name'] ?? '', ['RawLabel', 'ProdLabel', 'MassUnit'], true)) {
+                    $it['visible'] = false;
+                }
+            }
+            unset($it);
+        }
+        unset($e);
     }
 
 
@@ -624,8 +674,12 @@ class SEUEnPI extends IPSModule
     {
         $model = $this->Model();
         $ents = $this->Entities();
-        $head = ['Monat', 'Gesamtstrom kWh', $this->ReadPropertyString('RawLabel') . ' ' . $this->ReadPropertyString('MassUnit'),
-            $this->ReadPropertyString('ProdLabel') . ' ' . $this->ReadPropertyString('MassUnit')];
+        $mass = $this->Mass();
+        $head = ['Monat', 'Gesamtstrom kWh'];
+        if ($mass) {
+            array_push($head, $this->ReadPropertyString('RawLabel') . ' ' . $this->ReadPropertyString('MassUnit'),
+                $this->ReadPropertyString('ProdLabel') . ' ' . $this->ReadPropertyString('MassUnit'));
+        }
 
         foreach ($ents as $e) {
             $head[] = $e['name'] . ' kWh';
@@ -644,7 +698,10 @@ class SEUEnPI extends IPSModule
         $lines = [implode(';', $head)];
 
         foreach ($model['months'] as $mk => $r) {
-            $row = [$mk, self::Csv($r['tot']), self::Csv($r['raw']), self::Csv($r['prod'])];
+            $row = [$mk, self::Csv($r['tot'])];
+            if ($mass) {
+                array_push($row, self::Csv($r['raw']), self::Csv($r['prod']));
+            }
             foreach ($ents as $e) {
                 $row[] = self::Csv($r['e'][$e['name']] ?? null);
                 $row[] = self::Csv(self::Share($r, $e['name']), 2);
@@ -1186,9 +1243,19 @@ class SEUEnPI extends IPSModule
     }
 
 
+    /** Rohstoffeinsatz/Produktionsvolumen (t) verwenden? Aus = nur Energiewerte */
+    private function Mass(): bool
+    {
+        return $this->ReadPropertyBoolean('UseMass');
+    }
+
+
     /** Eingabevariablen auf den Vormonat stellen */
     private function SyncInputs(): void
     {
+        if (!$this->Mass()) {
+            return;
+        }
         $prev = date('Y-m', strtotime('first day of last month', $this->Now()));
         $months = $this->Months();
         $unit = $this->ReadPropertyString('MassUnit');
@@ -1555,6 +1622,12 @@ class SEUEnPI extends IPSModule
         $fit = ['kind' => 'none', 'vars' => [], 'coef' => [], 'se' => [], 'tv' => [], 'p' => [], 'r2' => null, 'r2a' => null,
             'cv' => null, 'n' => 0, 'status' => 'err', 'msgs' => [], 'ratio' => null, 'eday' => null];
 
+        foreach ($rev['missing'] ?? [] as $d) {
+            $fit['msgs'][] = in_array($d, ['Rohstoff', 'Produktion'], true)
+                ? ($d === 'Rohstoff' ? $this->ReadPropertyString('RawLabel') : $this->ReadPropertyString('ProdLabel')) . ' nicht verfügbar (Tonnen ausgeschaltet)'
+                : 'Einflussgröße „' . $d . '“ nicht mehr vorhanden';
+        }
+
         // Monate im Basiszeitraum mit vollständiger Energie
         $base = [];
         foreach ($months as $mk => $r) {
@@ -1748,7 +1821,8 @@ class SEUEnPI extends IPSModule
         }
 
         if (!$cur || $f === null) {
-            return $meanFit(($rev['auto'] || $rev['drivers']) ? 'keine signifikante Einflussgröße – Ersatzmodell Mittelwert je Tag' : 'keine Einflussgröße gewählt – Mittelwert je Tag');
+            return $meanFit(($rev['auto'] || $rev['drivers']) ? 'keine signifikante Einflussgröße – Ersatzmodell Mittelwert je Tag'
+                : (!empty($rev['missing']) ? 'Ersatzmodell Mittelwert je Tag' : 'keine Einflussgröße gewählt – Mittelwert je Tag'));
         }
 
         $fit = array_merge($fit, $f, ['kind' => 'reg', 'vars' => $cur]);
@@ -2187,6 +2261,10 @@ class SEUEnPI extends IPSModule
                 'var' => 0, 'factor' => 1.0, 'base' => 0.0, 'unit' => 'd', 'key' => '', 'dkey' => '', 'builtin' => true]
         ];
 
+        if (!$this->Mass()) {
+            unset($out['Rohstoff'], $out['Produktion']);
+        }
+
         $reserved = ['gesamtstrom', 'auto', 'rohstoff', 'produktion', 'kalendertage',
             mb_strtolower($this->ReadPropertyString('RawLabel')), mb_strtolower($this->ReadPropertyString('ProdLabel'))];
         foreach ($this->SEUs() as $s) {
@@ -2245,6 +2323,7 @@ class SEUEnPI extends IPSModule
                 continue;
             }
             $ds = [];
+            $miss = [];
             $auto = false;
             foreach (['D1', 'D2', 'D3'] as $c) {
                 $d = trim((string)($row[$c] ?? ''));
@@ -2252,10 +2331,12 @@ class SEUEnPI extends IPSModule
                     $auto = true;
                 } elseif ($d !== '' && isset($drivers[$d]) && !in_array($d, $ds, true)) {
                     $ds[] = $d;
+                } elseif ($d !== '' && !isset($drivers[$d])) {
+                    $miss[] = $d;
                 }
             }
             $vf = self::ParseMonth((string)($row['ValidFrom'] ?? '')) ?? date('Y-m', strtotime($to . '-01 +1 month'));
-            $out[$t][] = ['target' => $t, 'from' => $from, 'to' => $to, 'drivers' => $ds, 'auto' => $auto,
+            $out[$t][] = ['target' => $t, 'from' => $from, 'to' => $to, 'drivers' => $ds, 'missing' => $miss, 'auto' => $auto,
                 'model' => max(0, min(2, (int)($row['Model'] ?? 0))), 'validFrom' => $vf, 'note' => trim((string)($row['Note'] ?? ''))];
         }
 
@@ -2585,10 +2666,10 @@ class SEUEnPI extends IPSModule
         }
 
         $miss = [];
-        if ($prev === null || $prev['raw'] === null) {
+        if ($this->Mass() && ($prev === null || $prev['raw'] === null)) {
             $miss[] = $this->ReadPropertyString('RawLabel');
         }
-        if ($prev === null || $prev['prod'] === null) {
+        if ($this->Mass() && ($prev === null || $prev['prod'] === null)) {
             $miss[] = $this->ReadPropertyString('ProdLabel');
         }
         if ($miss) {
@@ -3494,7 +3575,7 @@ class SEUEnPI extends IPSModule
         $h .= $this->EnBCard($n, $e['color'], $months, $years, $nowKey, $prevKey);
 
         $sub = '';
-        foreach (['raw' => 'RawLabel', 'prod' => 'ProdLabel'] as $base => $prop) {
+        foreach ($this->Mass() ? ['raw' => 'RawLabel', 'prod' => 'ProdLabel'] : [] as $base => $prop) {
             $sub .= $this->Matrix('Strom ' . $n . ' je ' . $unit . ' ' . $this->ReadPropertyString($prop) . ' (kWh/' . $unit . ')',
                 'Strom ' . $n . ' ÷ ' . $this->ReadPropertyString($prop) . ' des Monats',
                 $months, $years,
@@ -3504,7 +3585,9 @@ class SEUEnPI extends IPSModule
                 }, 1, true, 'ratio', '', $id,
                 'Noch kein Monat, in dem Strom ' . $n . ' und ' . $this->ReadPropertyString($prop) . ' gemeinsam vorliegen.');
         }
-        $h .= '<div class="g2">' . $sub . '</div>';
+        if ($sub !== '') {
+            $h .= '<div class="g2">' . $sub . '</div>';
+        }
 
         if ($e['vol']) {
             $h .= $this->Matrix('Spezifische Energie ' . $n . ' (kWh/m³)', 'Strom ÷ Liefermenge (Volumenzähler)', $months, $years,
@@ -3895,7 +3978,10 @@ class SEUEnPI extends IPSModule
         $rl = $this->ReadPropertyString('RawLabel');
         $pl = $this->ReadPropertyString('ProdLabel');
 
-        $h = $this->PaneHead('Gesamtstrom, Bezugsgrößen und Einflussgrößen', 'Grundlage für den Anteil am Gesamtstrom, für kWh/' . $unit . ' und für die Ausgangsbasis (relevante Variablen nach ISO 50006)', '');
+        $mass = $this->Mass();
+        $h = $mass
+            ? $this->PaneHead('Gesamtstrom, Bezugsgrößen und Einflussgrößen', 'Grundlage für den Anteil am Gesamtstrom, für kWh/' . $unit . ' und für die Ausgangsbasis (relevante Variablen nach ISO 50006)', '')
+            : $this->PaneHead('Gesamtstrom und Einflussgrößen', 'Grundlage für den Anteil am Gesamtstrom und für die Ausgangsbasis (relevante Variablen nach ISO 50006)', '');
 
         $h .= $this->Matrix('Gesamtstrom (kWh)', 'Summe der Hauptzähler bzw. importierte Monatswerte', $months, $years,
             static function ($r) { return $r['tot'] !== null ? [$r['tot'], 1.0, $r['totP'], !empty($r['est']['Gesamtstrom'])] : null; },
@@ -3906,18 +3992,20 @@ class SEUEnPI extends IPSModule
         }
 
         $g = '';
-        foreach (['raw' => $rl, 'prod' => $pl] as $k => $label) {
+        foreach ($mass ? ['raw' => $rl, 'prod' => $pl] : [] as $k => $label) {
             $g .= $this->Matrix($label . ' (' . $unit . ')', 'Monatswerte aus Eingabe, Import oder Schnittstelle', $months, $years,
                 static function ($r) use ($k) { return $r[$k] !== null ? [$r[$k], 1.0, false, false] : null; }, 1, false, 'sum', '', null,
                 'Noch keine Werte – siehe „So kommen die Werte ins System“.');
         }
-        foreach (['prod' => $pl, 'raw' => $rl] as $k => $label) {
+        foreach ($mass ? ['prod' => $pl, 'raw' => $rl] : [] as $k => $label) {
             $g .= $this->Matrix('Gesamtstrom je ' . $unit . ' ' . $label . ' (kWh/' . $unit . ')', 'Gesamtstrom ÷ ' . $label, $months, $years,
                 static function ($r) use ($k) {
                     return $r['tot'] !== null && $r[$k] !== null && $r[$k] > 0 ? [$r['tot'], $r[$k], $r['totP'], false] : null;
                 }, 1, true, 'ratio', '', null, 'Wird berechnet, sobald Gesamtstrom und ' . $label . ' vorliegen.');
         }
-        $h .= '<div class="g2">' . $g . '</div>';
+        if ($g !== '') {
+            $h .= '<div class="g2">' . $g . '</div>';
+        }
 
         // Einflussgrößen (relevante Variablen)
         $dg = '';
@@ -3940,12 +4028,12 @@ class SEUEnPI extends IPSModule
         }
         $h .= $dg !== '' ? '<div class="g2">' . $dg . '</div>'
             : '<div class="card"><div class="chd"><span class="ct">Einflussgrößen</span></div><div class="empty">Noch keine eigenen Einflussgrößen – im Instanzformular unter „Einflussgrößen“ z. B. Außentemperatur oder Betriebsstunden anlegen. '
-            . self::H($rl) . ', ' . self::H($pl) . ' und Kalendertage stehen immer zur Verfügung.</div></div>';
+            . ($mass ? self::H($rl) . ', ' . self::H($pl) . ' und Kalendertage stehen' : 'Kalendertage stehen') . ' immer zur Verfügung.</div></div>';
 
         // fehlende Eingaben
         $miss = [];
         $first = null;
-        foreach ($months as $mk => $r) {
+        foreach ($mass ? $months : [] as $mk => $r) {
             if ($r['raw'] !== null || $r['prod'] !== null) {
                 $first = $mk;
                 break;
@@ -3959,7 +4047,15 @@ class SEUEnPI extends IPSModule
             }
         }
 
-        $help = '<div class="card"><div class="chd"><span class="ct">So kommen die Werte ins System</span></div><div class="help">'
+        $help = !$mass
+            ? '<div class="card"><div class="chd"><span class="ct">So kommen die Werte ins System</span></div><div class="help"><ol>'
+            . '<li><b>Zähler:</b> Energiezähler der Instanz unter „Zähler“ zuordnen – werden alle 60 s gelesen; Altdaten über „aus Archiv nachladen“.</li>'
+            . '<li><b>Datei:</b> fehlende Monatswerte (z. B. KAESER-Auswertung) als CSV im Formular importieren oder in den Import-Ordner legen: '
+            . '<code>Monat;Schluessel;Wert</code>, z. B. <code>2026-01;Druckluft;405112</code></li>'
+            . '<li><b>Einflussgrößen:</b> Variablen archivieren oder Monats-/Tageswerte importieren (Schlüssel = Name der Einflussgröße).</li></ol>'
+            . '<p>Rohstoffeinsatz und Produktionsvolumen (t) sind ausgeschaltet – im Instanzformular unter „Bezugsgrößen“ einschalten, sobald die Schnittstelle steht. '
+            . 'Jede Eingabe und jeder Import wird mit Zeit, altem und neuem Wert protokolliert (ISO 50001, 7.5).</p></div></div>'
+            : '<div class="card"><div class="chd"><span class="ct">So kommen die Werte ins System</span></div><div class="help">'
             . ($miss ? '<div class="miss"><b>Fehlt:</b> ' . self::H(implode(' · ', array_slice($miss, -12))) . '</div>' : '')
             . '<ol><li><b>WebFront / App:</b> Variablen „' . self::H($rl) . ' ' . self::MonthLabel($prevKey) . '“ und „' . self::H($pl) . ' '
             . self::MonthLabel($prevKey) . '“ der Instanz antippen und Wert eingeben (gilt immer für den Vormonat).</li>'
@@ -4046,9 +4142,9 @@ class SEUEnPI extends IPSModule
             $out[] = $t . '.';
         }
 
-        [$p, $p1] = $this->Ytd($months, $prevKey, static function ($r) use ($n) {
+        [$p, $p1] = $this->Mass() ? $this->Ytd($months, $prevKey, static function ($r) use ($n) {
             return isset($r['e'][$n]) && $r['prod'] !== null ? [$r['e'][$n], $r['prod']] : null;
-        });
+        }) : [null, null];
         if ($p !== null) {
             $t = 'Bezogen auf das ' . $this->ReadPropertyString('ProdLabel') . ' wurden ' . self::N($p, 1) . ' kWh/' . $unit . ' benötigt';
             if ($p1 !== null && $p1 > 0) {

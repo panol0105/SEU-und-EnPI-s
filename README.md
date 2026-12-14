@@ -1,4 +1,4 @@
-# SEU EnPI Übersicht – Symcon-Modul (Version 1.1.1)
+# SEU EnPI Übersicht – Symcon-Modul (Version 1.2)
 
 Energieleistungskennzahlen (EnPI) der wesentlichen Energieeinsätze (SEU) nach ISO 50001,
 automatisch und fortlaufend, im Format des Energieberichts: Jahre × Monate in kWh, Anteil am
@@ -7,6 +7,8 @@ Neu in 1.1: **energetische Ausgangsbasis (EnB) mit frei wählbaren Einflussgrö�
 Erwartungswert, Ist ÷ Erwartet, CUSUM – sowie **nicht zugeordneter Rest** und **SEU-Prüfung**.
 Optik wie die Seite „EnPI Kühlung (SEU)“. **Eigenständig** – keine Abhängigkeit zu anderen Modulen.
 Keine Ziele, keine Kosten in Euro.
+Neu in 1.2: **Schalter „Rohstoffeinsatz und Produktionsvolumen (t) verwenden“** – Standard **aus**,
+d. h. das Modul arbeitet zunächst **nur mit Energiewerten**. Die Tonnen kommen später über eine eigene Schnittstelle.
 
 ```
 SEU_EnPI_Modul.zip
@@ -49,7 +51,7 @@ SEU_EnPI_Modul.zip
 | | Art **Energie (kWh)**: alle Hauptzähler → „Gesamtstrom“ (werden addiert); Unterverteilungen → SEU |
 | | Art **Liefermenge (m³)**: Volumenzähler, z. B. SAM-Gesamtliefervolumen HD/ND → kWh/m³ |
 | | Faktor 0,001 für Wh, 1000 für MWh, −1 zum Abziehen (Unterzähler, der schon in einem anderen steckt) |
-| Bezugsgrößen | Bezeichnungen (Rohstoffeinsatz, Produktionsvolumen), Einheit (t), Import-Ordner |
+| Bezugsgrößen (Rohstoff/Produktion) | **Schalter Tonnen verwenden (Standard aus = nur Energie)**, Bezeichnungen, Einheit (t), Import-Ordner (gilt auch für Energie und Einflussgrößen) |
 | **Einflussgrößen** | beliebige Symcon-Variablen, siehe Abschnitt 4 |
 | **Ausgangsbasis (EnB)** | je SEU, Gruppe oder Gesamtstrom: Basiszeitraum, Einflussgrößen, Modell, siehe Abschnitt 5 |
 | Einstellungen | Titel, Anzeige ab Jahr (2020), Leseintervall, Seitenaktualisierung, Plausibilität, Schrift; **Modell gültig ab R² (0,75), signifikant bis p (0,10), Mindestanzahl Monate (12), SEU-Kriterium (5 %), Abdeckung aller SEU (80 %), „nicht zugeordnet“ ab (leer = automatisch)** |
@@ -143,6 +145,15 @@ Variablen je Bereich mit EnB (archiviert): Erwartungswert Vormonat, Ist ÷ Erwar
   Abdeckung aller SEU gegen den Mindestwert, Rest in % und MWh – Grundlage für die energetische Bewertung (6.3).
 
 ## 7. Rohstoffeinsatz und Produktionsvolumen (t)
+
+**Standard: ausgeschaltet (nur Energiewerte).** Dann gibt es keine kWh/t-Tabellen, keine Eingabevariablen,
+keine Eingabefelder im Formular und keinen Hinweis „fehlt“; Rohstoff und Produktion stehen nicht als Einflussgröße
+zur Auswahl (eine Ausgangsbasis, die sie nutzt, meldet „nicht verfügbar (Tonnen ausgeschaltet)“ und rechnet ohne sie).
+Sobald die Schnittstelle steht: im Formular unter „Bezugsgrößen (Rohstoff/Produktion)“ einschalten, „Änderungen
+übernehmen“, Formular neu öffnen. Schon importierte Tonnen bleiben gespeichert und erscheinen dann sofort.
+Die Schnittstelle selbst ist noch nicht festgelegt; vorbereitet sind Import-Ordner (CSV) und `SEU_SetMonthValue`.
+
+Mit eingeschaltetem Schalter:
 
 | Weg | So geht's |
 |---|---|
