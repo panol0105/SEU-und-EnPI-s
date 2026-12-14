@@ -1,4 +1,4 @@
-# SEU EnPI Übersicht – Symcon-Modul (Version 1.1)
+# SEU EnPI Übersicht – Symcon-Modul (Version 1.1.1)
 
 Energieleistungskennzahlen (EnPI) der wesentlichen Energieeinsätze (SEU) nach ISO 50001,
 automatisch und fortlaufend, im Format des Energieberichts: Jahre × Monate in kWh, Anteil am
@@ -35,7 +35,7 @@ SEU_EnPI_Modul.zip
 1. Ordner `SEUEnPI` ins Modulverzeichnis kopieren (Windows `C:\ProgramData\Symcon\modules\`,
    Linux `/var/lib/symcon/modules/`) und Symcon neu starten – oder über die Modulverwaltung
    aus einem eigenen Git-Repository laden. Beim Update von 1.0 bleiben Instanz, Daten und GUIDs erhalten.
-2. Instanz hinzufügen → **SEU EnPI Übersicht** (beim Update: Instanz öffnen, „Änderungen übernehmen“).
+2. Instanz hinzufügen → **SEU EnPI** (Suche findet auch „SEU EnPI Übersicht“; beim Update: Instanz öffnen, „Änderungen übernehmen“).
 3. Schrift Poppins wie bei den anderen Seiten unter `webfront/user/fonts/` (sonst „Google Fonts“ oder
    „Systemschrift“ wählen).
 4. Variable **„SEU – EnPI-Übersicht“** (~HTMLBox) in die Kachel-Visu legen.

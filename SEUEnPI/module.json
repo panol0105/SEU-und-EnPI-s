@@ -1,10 +1,10 @@
 {
     "id": "{6C2E9A41-7D3B-4F58-9E0A-2B8C4D1F7A63}",
-    "name": "SEU EnPI Übersicht",
+    "name": "SEU EnPI",
     "type": 3,
     "vendor": "Energiemanagement",
     "aliases": [
-        "SEU EnPI",
+        "SEU EnPI Übersicht",
         "Energieleistungskennzahlen SEU",
         "EnPI Übersicht"
     ],
