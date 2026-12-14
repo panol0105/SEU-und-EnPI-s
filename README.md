@@ -27,6 +27,11 @@ SEU_EnPI_Modul.zip
 
 ## 1. Installation / Update
 
+> **Import über die Symcon-Oberfläche (Modulverwaltung / Modul hinzufügen):** dafür
+> `SEUEnPI_Symcon_Installation.zip` verwenden – dort liegt `library.json` direkt in der obersten Ebene.
+> Die Projekt-ZIP `SEU_EnPI_Modul.zip` (mit Vorlagen, Test, Vorschau) ist nicht zum Import gedacht.
+
+
 1. Ordner `SEUEnPI` ins Modulverzeichnis kopieren (Windows `C:\ProgramData\Symcon\modules\`,
    Linux `/var/lib/symcon/modules/`) und Symcon neu starten – oder über die Modulverwaltung
    aus einem eigenen Git-Repository laden. Beim Update von 1.0 bleiben Instanz, Daten und GUIDs erhalten.
